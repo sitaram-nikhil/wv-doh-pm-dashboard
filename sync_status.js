@@ -1,6 +1,6 @@
 // Written by auto_sync.py. Do not edit by hand.
 window.SYNC_STATUS = {
-  "synced_at": "2026-12-08T01:37:30Z",
+  "synced_at": "2026-12-08T17:55:16Z",
   "all_ok": false,
   "build_ok": true,
   "tabs": [
@@ -15,7 +15,7 @@ window.SYNC_STATUS = {
       "tab": "Cameron",
       "file": "Dashboard_2026_Cameron.csv",
       "ok": true,
-      "rows": 24,
+      "rows": 27,
       "note": ""
     },
     {
