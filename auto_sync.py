@@ -18,6 +18,8 @@ What changed from the old version:
      data was last updated and how many projects came from each tab.
   4. The Cancelled/Reallocated and CDS Projects tabs are no longer downloaded
      (decision 2026-11-12: leave them off the dashboard).
+  5. 2026-12-14: the FMIS sheet dropped its 'Inactive Y/N' column and now has
+     'Mo Inactive' (months with no spending). The check accepts either layout.
 """
 import csv
 import io
@@ -90,12 +92,18 @@ def check_project_tab(text):
 
 
 def check_financial(text):
+  """Accepts the current layout ('Mo Inactive', months with no spending) or the
+  older layout ('Inactive Y/N'). Either way the file must have the
+  'Recipient Project #' column, which is how projects are matched."""
   if text.lstrip().startswith("<"):
     return 0, "Google sent a web page instead of data (the sheet may not be shared publicly)"
   rows = list(csv.reader(io.StringIO(text)))
-  if not rows or "INACTIVE Y/N" not in [clean_header(c) for c in rows[0]]:
-    return 0, "the file has no 'Inactive Y/N' column (wrong tab or the header row moved)"
-  return sum(1 for r in rows[1:] if any(c.strip() for c in r)), None
+  for i, r in enumerate(rows[:10]):
+    header = [clean_header(c) for c in r]
+    if "RECIPIENT PROJECT #" in header and ("MO INACTIVE" in header or "INACTIVE Y/N" in header):
+      return sum(1 for x in rows[i + 1:] if any(c.strip() for c in x)), None
+  return 0, ("the file has no 'Recipient Project #' and 'Mo Inactive' columns "
+             "(wrong tab, or the sheet layout changed again)")
 
 
 def sync_one(label, url, local_filename, checker):

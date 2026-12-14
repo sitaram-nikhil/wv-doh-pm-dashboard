@@ -270,8 +270,16 @@ def read_tab(path):
   return header, out, notes
 
 
+# Months with no federal spending at which a project counts as Inactive.
+# 23 CFR 630.106(a)(5): an "inactive project" has had no expenditures charged
+# against Federal funds for the past 12 months. Rows under this number (the
+# sheet lists items from 6 months) show as "On list, active" (not yet inactive).
+INACTIVE_MONTHS = 12
+
+
 def load_fmis():
-  """FMIS rows keyed by state project number (Recipient Project #)."""
+  """FMIS rows keyed by state project number (Recipient Project #).
+  Reads the current layout ('Mo Inactive') or the older one ('Inactive Y/N')."""
   by_number = defaultdict(list)
   if not os.path.exists(FINANCIAL_FILE):
     print("  [!] FMIS file missing; every project will show 'Not on inactive list'.")
@@ -279,25 +287,40 @@ def load_fmis():
   with open(FINANCIAL_FILE, encoding="utf-8-sig", newline="") as f:
     rows = list(csv.reader(f))
   head_i = next((i for i, r in enumerate(rows[:10])
-                 if "INACTIVEY/N" in [norm_header(c) for c in r]), None)
+                 if "RECIPIENTPROJECT#" in [norm_header(c) for c in r]
+                 and ({"MOINACTIVE", "INACTIVEY/N"} & {norm_header(c) for c in r})), None)
   if head_i is None:
-    print("  [!] FMIS file has no 'Inactive Y/N' column; skipping FMIS.")
+    print("  [!] FMIS file has no 'Mo Inactive' or 'Inactive Y/N' column; skipping FMIS.")
     return by_number, False
   header = [norm_header(c) for c in rows[head_i]]
-  col = {h: i for i, h in enumerate(header)}
+  col = {h: i for i, h in enumerate(header) if h}
+  has_months = "MOINACTIVE" in col
 
   def get(r, name):
     i = col.get(norm_header(name))
     return r[i].strip() if i is not None and i < len(r) else ""
 
+  unreadable = 0
   for r in rows[head_i + 1:]:
     number = key_of(get(r, "Recipient Project #"))
     if not number or not get(r, "Project #"):
       continue
+    months = None
+    if has_months:
+      raw = get(r, "Mo Inactive").replace(",", "")
+      try:
+        months = int(float(raw))
+      except ValueError:
+        unreadable += 1
+      inactive = months is not None and months >= INACTIVE_MONTHS
+    else:
+      inactive = get(r, "Inactive Y/N").upper() == "Y"
     by_number[number].append({
         "fmis_project": get(r, "Project #"),
         "title": get(r, "Project Title"),
-        "inactive": get(r, "Inactive Y/N").upper() == "Y",
+        "inactive": inactive,
+        "months_inactive": months,
+        "latest_date": get(r, "Latest Date"),
         "obligated": parse_money(get(r, "Obligated Amount"))[0],
         "expended": parse_money(get(r, "Amount Expended"))[0],
         "unexpended": parse_money(get(r, "Unexpended Balance"))[0],
@@ -305,8 +328,14 @@ def load_fmis():
         "phase": get(r, "Phase"),
         "notes": get(r, "Notes"),
     })
-  print(f"  [OK] FMIS: {sum(len(v) for v in by_number.values())} rows, "
-        f"{len(by_number)} state project numbers")
+  n = sum(len(v) for v in by_number.values())
+  n_inactive = sum(x["inactive"] for v in by_number.values() for x in v)
+  rule = f"{INACTIVE_MONTHS}+ months" if has_months else "Inactive Y/N = Y"
+  print(f"  [OK] FMIS: {n} rows, {len(by_number)} state project numbers, "
+        f"{n_inactive} inactive ({rule})")
+  if unreadable:
+    print(f"  [!] FMIS: {unreadable} rows have a 'Mo Inactive' value that is not a number; "
+          "treated as not inactive.")
   return by_number, True
 
 
