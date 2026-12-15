@@ -1,15 +1,15 @@
 // Written by auto_sync.py. Do not edit by hand.
 window.SYNC_STATUS = {
-  "synced_at": "2026-12-14T07:31:27Z",
-  "all_ok": false,
+  "synced_at": "2026-12-15T09:49:12Z",
+  "all_ok": true,
   "build_ok": true,
   "tabs": [
     {
       "tab": "FMIS inactive list",
       "file": "Inactive_120PED_Inactive.csv",
-      "ok": false,
-      "rows": null,
-      "note": "the file has no 'Inactive Y/N' column (wrong tab or the header row moved); showing the last good copy"
+      "ok": true,
+      "rows": 461,
+      "note": ""
     },
     {
       "tab": "Cameron",
