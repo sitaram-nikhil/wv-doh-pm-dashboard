@@ -1,6 +1,6 @@
 // Written by auto_sync.py. Do not edit by hand.
 window.SYNC_STATUS = {
-  "synced_at": "2026-12-26T05:14:48Z",
+  "synced_at": "2026-12-26T12:41:25Z",
   "all_ok": true,
   "build_ok": true,
   "tabs": [
