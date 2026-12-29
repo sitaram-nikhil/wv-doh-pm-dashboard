@@ -1,6 +1,6 @@
 // Written by auto_sync.py. Do not edit by hand.
 window.SYNC_STATUS = {
-  "synced_at": "2026-12-28T15:57:12Z",
+  "synced_at": "2026-12-29T01:37:03Z",
   "all_ok": true,
   "build_ok": true,
   "tabs": [
@@ -8,7 +8,7 @@ window.SYNC_STATUS = {
       "tab": "FMIS inactive list",
       "file": "Inactive_120PED_Inactive.csv",
       "ok": true,
-      "rows": 435,
+      "rows": 415,
       "note": ""
     },
     {
@@ -22,7 +22,7 @@ window.SYNC_STATUS = {
       "tab": "Jennifer",
       "file": "Dashboard_2026_Jennifer.csv",
       "ok": true,
-      "rows": 22,
+      "rows": 29,
       "note": ""
     },
     {
